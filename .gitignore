@@ -5,6 +5,7 @@ Thumbs.db
 .claude/
 .mcp.json
 CLAUDE.md
+/docs/research/
 # OS
 Desktop.ini
 # Environment variables and secrets

@@ -21,8 +21,6 @@ This repository contains two skill bundles. Cloning it does not install either s
 
 [The upstream shadcn/ui skill](skills/shadcn/SKILL.md) helps find, preview, update, and compose UI components. When available in the session, it complements `nextjs-pattern`, which still controls file placement, target scope, and write approvals. Without the companion, `nextjs-pattern` uses its own setup guidance and links to official shadcn/ui documentation.
 
-The [route-first research note](docs/research/nextjs-agent-friendly-structure-vi.md) is for skill authors, not required at runtime.
-
 ## Install
 
 Copy or symlink each bundle as a separate directory:
