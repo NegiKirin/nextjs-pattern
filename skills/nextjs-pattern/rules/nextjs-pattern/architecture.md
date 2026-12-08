@@ -1,5 +1,7 @@
 # Next.js route-first architecture
 
+Apply this rule during everyday work in frontend-only Next.js App Router apps that have adopted route-first architecture. Follow the app's established ownership and boundaries if it uses another architecture; migrate only on request.
+
 ## Choose the owner before editing
 
 Start beside the route. Create directories only when they have code to own.

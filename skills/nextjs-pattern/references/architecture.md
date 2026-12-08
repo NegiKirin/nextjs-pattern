@@ -2,7 +2,7 @@
 
 ## Place code by ownership
 
-Start beside the route. Move code only as far as its actual consumers require. Create directories when they have code to own, not as a scaffold checklist.
+Start beside the route. Move code only as far as its actual consumers require. Beyond the bootstrap skeleton, create directories only when they have code to own.
 
 1. **Routes and special files.** Keep URL routes and their special files in `src/app`, not in `components/`. Compose each route in `page.tsx`; add `layout.tsx`, `loading.tsx`, `error.tsx`, and `not-found.tsx` as needed.
 2. **One route or segment.** Colocate its code beside the route. Prefer `_components/`, `_lib/`, or `_hooks/` when they clarify ownership; private folders are optional.
@@ -11,9 +11,47 @@ Start beside the route. Move code only as far as its actual consumers require. C
 5. **Business code across boundaries.** Put it in `src/features/<domain>/` when used across route branches or by both a route and the feature that owns it. Keep one business folder, not both `features/` and `domains/`. Expose an explicit public entry with the first outside consumer.
 6. **UI primitives.** Put domain-neutral primitives in `src/shared/ui/`, including generated shadcn/ui primitives from their first use. Keep them independent of business APIs, domain entities, and route-specific state.
 
+### Bootstrap skeleton
+
+#### Required deliverables
+
+```text
+new-app/
+├── docs/
+│   └── architecture.md
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx
+│   │   └── globals.css
+│   ├── features/
+│   └── shared/
+│       ├── ui/
+│       ├── hooks/
+│       └── lib/
+├── package.json
+├── next.config.*
+├── tsconfig.json
+└── <lockfile>
+```
+
+The root layout imports `globals.css`. Create the ownership and asset directories on disk even if empty. Write `docs/architecture.md` as a standalone guide to ownership, imports, and runtime boundaries. Replace `next.config.*` and `<lockfile>` with the actual filenames in the approval list; include the files needed for the [baseline tooling](tooling.md#baseline-for-a-new-app).
+
+#### Conditional deliverables
+
+- Add assets and [shadcn/ui setup](shadcn.md) only when the requested UI needs them. List each affected path for approval; generator defaults alone do not justify extra files.
+- Check effective ignore rules for the selected tooling's generated output. List `.gitignore` if a new one is needed; if an existing one needs edits, show a separate diff. Preserve sufficient existing ignore rules.
+- Leave routes and `page.tsx` for development. Do not add `.gitkeep`, placeholder content, or `.claude/` setup.
+
+#### Handoff checks
+
+- Check the required files and directories on disk, including empty directories. Confirm `layout.tsx` imports `globals.css` and the manifest and lockfile correspond to the selected package manager setup.
+- Compare the target with its pre-write state. Confirm that only approved paths changed and that no route, placeholder, rule installation, Git initialization, or unapproved generated output was added.
+- Record applicable tooling results separately from the inventory check. If a check needs a route, report it as skipped until the first route is developed; do not create one for verification.
+
 ### Example folder tree
 
-This example shows a configured app with several routes. For bootstrap, start with the root project files and `src/app/`; add optional routes, assets, features, and shared directories only when needed. `next.config.*` stands for the single config filename used by the project.
+This example shows a configured app with several routes. The routes and their owners illustrate placement after bootstrap, not additional scaffold outputs.
 
 ```text
 repo/

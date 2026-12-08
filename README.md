@@ -1,6 +1,6 @@
 # nextjs-pattern
 
-Claude Code skill for scaffolding, extending, and reviewing frontend-only Next.js App Router apps. New apps use route-first architecture, with shadcn/ui only when the requested UI needs it. Existing apps keep their conventions unless migration is requested.
+Claude Code skill for scaffolding and reviewing frontend-only Next.js App Router apps. New apps use route-first architecture, with shadcn/ui only when the requested UI needs it. Existing apps keep their conventions unless migration is requested.
 
 ## What this repo is
 
@@ -15,7 +15,7 @@ This repository contains two skill bundles. Cloning it does not install either s
 - [shadcn/ui integration](skills/nextjs-pattern/references/shadcn.md) — aliases, primitives, block ownership, and when to use the companion
 - [Tooling](skills/nextjs-pattern/references/tooling.md) — independent quality checks and optional tools
 - [Review checklist](skills/nextjs-pattern/references/review-checklist.md) — review against existing conventions
-- [Architecture rule](skills/nextjs-pattern/rules/nextjs-pattern/architecture.md) — standalone development rule copied into new apps
+- [Architecture rule](skills/nextjs-pattern/rules/nextjs-pattern/architecture.md) — standalone development rule installed separately
 
 ### `shadcn` (optional companion)
 
@@ -41,7 +41,7 @@ Install rules separately under `.claude/rules/` at the root of the target app. C
 | `skills/nextjs-pattern/rules/nextjs-pattern/` | `.claude/rules/nextjs-pattern/` |
 | `skills/shadcn/rules/shadcn/` (when using shadcn/ui) | `.claude/rules/shadcn/` |
 
-`bootstrap` installs the Next.js architecture rule in a new app. For an existing app that already follows this pattern, install that rule manually if it is missing. Install the shadcn rules separately when the app uses shadcn/ui. Preserve any existing project rules.
+Install the Next.js architecture rule manually in apps that follow this pattern; `bootstrap` does not install rules. Install the shadcn rules when the app uses shadcn/ui. Preserve any existing project rules.
 
 ## Use
 
@@ -49,12 +49,14 @@ Invoke the skill manually with one absolute app path and one mode:
 
 ```text
 /nextjs-pattern /absolute/path/to/new-app bootstrap
-/nextjs-pattern /absolute/path/to/existing-app develop
 /nextjs-pattern /absolute/path/to/existing-app review
 ```
 
-- **Bootstrap** creates a minimal App Router app, manifest, lockfile, `docs/architecture.md`, and `.claude/rules/nextjs-pattern/architecture.md` in the app. Review the resolved target and exact file list before approving any writes. Edits to existing files and any disposable fixture require separate approval. Use another mode for an existing app or package.
-- **Develop** makes a focused change in an existing app, using its stack and conventions. State the requested behavior with the invocation or in the surrounding conversation.
+- **Bootstrap** creates the [route-first skeleton](skills/nextjs-pattern/references/architecture.md#bootstrap-skeleton) and `docs/architecture.md`. It includes `layout.tsx`, `globals.css`, and empty ownership directories, without a sample page, `.gitkeep`, or `.claude/` setup. Review the resolved target and exact list of files and directories before approving writes. Edits to existing files and any disposable fixture require separate approval. Bootstrap is for new standalone apps only.
 - **Review** reports evidence-backed findings without changing the app or running write-producing checks.
+
+### Daily development
+
+After installing the project rule in a route-first app, open a session at the app root and describe the change normally, for example: “Add a status filter to the orders page.” No skill invocation is needed. The rule covers Next.js ownership, imports, and Server/Client boundaries; the app's existing development workflow still governs testing and verification.
 
 Before releasing a bundle, check the installed inventory and links, then use the [acceptance scenarios](docs/acceptance-scenarios.md) to record app checks, rule discovery, and observed invocation behavior separately.
