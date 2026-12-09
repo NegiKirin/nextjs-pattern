@@ -49,9 +49,17 @@ The root layout imports `globals.css`. Create the ownership and asset directorie
 - Compare the target with its pre-write state. Confirm that only approved paths changed and that no route, placeholder, rule installation, Git initialization, or unapproved generated output was added.
 - Record applicable tooling results separately from the inventory check. If a check needs a route, report it as skipped until the first route is developed; do not create one for verification.
 
+### Place tests by ownership
+
+- **Unit, component, and owner-level integration tests:** Colocate them with the route, feature, or shared module they test. Tests for code shared within one route subtree stay with that code at the nearest common owner.
+- **Browser E2E:** Put tests in `e2e/` at the app root and organize them by user journey. Exercise existing routes through their URLs and UI, not test-only routes.
+- **App-level integration:** Use `tests/integration/` for non-E2E tests that need separate app-level setup, such as a server or shared fixtures. A server dependency alone does not make a test E2E.
+
+Create test directories only when needed. Tests do not count as consumers when deciding whether to move production code or add a public entry. See [Tooling](tooling.md#add-checks-when-they-cover-a-real-gap) for choosing checks.
+
 ### Example folder tree
 
-This example shows a configured app with several routes. The routes and their owners illustrate placement after bootstrap, not additional scaffold outputs.
+This example shows a configured app with routes and tests added after bootstrap. It does not add to the scaffold outputs.
 
 ```text
 repo/
@@ -63,6 +71,7 @@ repo/
 │   │   │   └── page.tsx
 │   │   ├── dashboard/
 │   │   │   ├── _components/DashboardFilter.tsx
+│   │   │   ├── _components/DashboardFilter.test.tsx
 │   │   │   ├── _lib/
 │   │   │   ├── orders/page.tsx
 │   │   │   ├── reports/page.tsx
@@ -71,6 +80,7 @@ repo/
 │   │   ├── products/
 │   │   │   └── [id]/
 │   │   │       ├── _components/ProductGallery.tsx
+│   │   │       ├── _components/ProductGallery.test.tsx
 │   │   │       ├── _lib/
 │   │   │       └── page.tsx
 │   │   ├── checkout/page.tsx
@@ -79,11 +89,15 @@ repo/
 │   ├── features/                        # Business code used across boundaries
 │   │   └── cart/
 │   │       ├── index.ts                 # Public entry for route consumers
-│   │       └── useCart.ts
+│   │       ├── useCart.ts
+│   │       └── cart.integration.test.ts
 │   └── shared/                          # Domain-neutral code
 │       ├── ui/button.tsx
 │       ├── hooks/useMediaQuery.ts
-│       └── lib/utils.ts
+│       ├── lib/utils.ts
+│       └── lib/utils.test.ts
+├── e2e/
+│   └── checkout.spec.ts
 ├── package.json
 ├── next.config.*
 └── tsconfig.json
@@ -103,6 +117,8 @@ For a new app, use `src/app` as the only router root and keep `public/`, configs
 
 - Check changed imports and re-exports, including aliases and `import type`. A route-private file belongs to its owning route or group and its descendants. For a consumer outside that subtree, move the code to the owner selected above rather than importing across branches.
 - Compose peer features in the route. From outside a feature, use its explicit public entry, such as `@/features/cart`, not its internals. Add that entry with the first outside consumer. Within the feature, import local modules directly instead of importing its own entry. Import shared primitives individually, such as `@/shared/ui/button`.
+
+- Colocated tests follow their owner's import boundaries and can import that owner's internals. App-level tests that import application code use public boundaries, such as a feature's public entry. Browser E2E exercises the app through URLs and UI rather than importing its implementation.
 
 ## Check the Server/Client boundary separately
 
