@@ -13,26 +13,44 @@ Start beside the route. Create directories only when they have code to own.
 5. **Business code across boundaries.** Put it in `src/features/<domain>/` when used across route branches or by both a route and the feature that owns it. For example, if checkout and the cart feature both need `formatCartTotal`, keep it in `features/cart/`. Keep one business folder, not both `features/` and `domains/`. Expose an explicit public entry with the first outside consumer.
 6. **UI primitives.** Put domain-neutral primitives in `src/shared/ui/`, including generated shadcn/ui primitives from their first use. Keep them independent of business APIs, domain entities, and route-specific state.
 
-The tree illustrates ownership, not directories to create up front.
+The tree shows ownership in a developed app, not directories to create up front.
 
 ```text
-src/
-├── app/
-│   ├── products/[id]/
-│   │   ├── page.tsx
-│   │   └── _components/ProductGallery.tsx   # Product details only
-│   ├── dashboard/
-│   │   ├── _components/DashboardFilter.tsx # Used by orders and reports
-│   │   ├── orders/page.tsx
-│   │   └── reports/page.tsx
-│   └── checkout/page.tsx
-├── features/cart/
-│   ├── index.ts                            # Entry for products and checkout
-│   └── useCart.ts
-└── shared/
-    ├── ui/button.tsx                       # Domain-neutral primitive
-    └── lib/utils.ts
+app-root/
+├── src/
+│   ├── app/
+│   │   ├── products/[id]/
+│   │   │   ├── page.tsx
+│   │   │   └── _components/
+│   │   │       ├── ProductGallery.tsx       # Product details only
+│   │   │       └── ProductGallery.test.tsx
+│   │   ├── dashboard/
+│   │   │   ├── _components/
+│   │   │   │   ├── DashboardFilter.tsx      # Used by orders and reports
+│   │   │   │   └── DashboardFilter.test.tsx
+│   │   │   ├── orders/page.tsx
+│   │   │   └── reports/page.tsx
+│   │   └── checkout/page.tsx
+│   ├── features/cart/
+│   │   ├── index.ts                         # Entry for products and checkout
+│   │   ├── useCart.ts
+│   │   └── cart.integration.test.ts
+│   └── shared/
+│       ├── ui/button.tsx                    # Domain-neutral primitive
+│       ├── lib/utils.ts
+│       └── lib/utils.test.ts
+├── e2e/
+│   └── checkout.spec.ts
+└── tests/integration/                       # Only when separate app-level setup is needed
 ```
+
+## Place tests by ownership
+
+- Colocate unit, component, and owner-level integration tests with the route, feature, or shared code they test. Follow that owner's import boundaries; tests may import their own owner's internals.
+- Put browser E2E tests in `e2e/` at the app root, grouped by user journey. Exercise existing routes through their URLs and UI.
+- Use `tests/integration/` for non-E2E tests that need separate app-level setup. Use public entries when importing features from these tests.
+
+Create test directories only when needed. Tests do not count as consumers when deciding whether to move production code or add a public entry.
 
 ## Check dependencies before finishing
 
