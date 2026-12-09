@@ -13,6 +13,9 @@ Start beside the route. Create directories only when they have code to own.
 5. **Business code across boundaries.** Put it in `src/features/<domain>/` when used across route branches or by both a route and the feature that owns it. For example, if checkout and the cart feature both need `formatCartTotal`, keep it in `features/cart/`. Keep one business folder, not both `features/` and `domains/`. Expose an explicit public entry with the first outside consumer.
 6. **UI primitives.** Put domain-neutral primitives in `src/shared/ui/`, including generated shadcn/ui primitives from their first use. Keep them independent of business APIs, domain entities, and route-specific state.
 
+- **Keep types and schemas with the contract owner.** Apply the same route, feature, and shared ownership rules. Use the feature's public entry from outside it, including for `import type`.
+- **Check for reuse before creating a component or helper.** Search by behavior and read the existing implementation or public entry. Reuse it only if the behavior fits and ownership, import, and Server/Client boundaries allow it.
+
 The tree shows ownership in a developed app, not directories to create up front.
 
 ```text

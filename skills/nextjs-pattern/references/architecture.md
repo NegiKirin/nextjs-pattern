@@ -11,6 +11,11 @@ Start beside the route. Move code only as far as its actual consumers require. B
 5. **Business code across boundaries.** Put it in `src/features/<domain>/` when used across route branches or by both a route and the feature that owns it. Keep one business folder, not both `features/` and `domains/`. Expose an explicit public entry with the first outside consumer.
 6. **UI primitives.** Put domain-neutral primitives in `src/shared/ui/`, including generated shadcn/ui primitives from their first use. Keep them independent of business APIs, domain entities, and route-specific state.
 
+### Types, schemas, and reuse
+
+- **Types and schemas follow the contract owner.** Keep a checkout-only form schema with the checkout route. Keep cart types and schemas used across routes in `features/cart/`. Put domain-neutral contracts in `shared/` only when used across boundaries. Consumers outside a feature use its public entry, including for `import type`.
+- **Check for reuse before creating a component or helper.** Search by behavior and read the existing implementation or public entry. Reuse it when the behavior fits and the import respects ownership and the Server/Client boundary. Similar UI alone does not justify importing another route's private component.
+
 ### Bootstrap skeleton
 
 #### Required deliverables
