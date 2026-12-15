@@ -1,6 +1,6 @@
 # nextjs-pattern
 
-Claude Code skill for scaffolding and reviewing frontend-only Next.js App Router apps. New apps use route-first architecture, with shadcn/ui only when the requested UI needs it. Existing apps keep their conventions unless migration is requested.
+Claude Code skill for copying a pinned Next.js App Router starter and reviewing app architecture without changing it.
 
 ## What this repo is
 
@@ -10,12 +10,10 @@ This repository contains two skill bundles. Cloning it does not install either s
 
 ### `nextjs-pattern`
 
-- [Skill entry point](skills/nextjs-pattern/SKILL.md) — scaffold, extend, or review an app
-- [Architecture](skills/nextjs-pattern/references/architecture.md) — route-first placement, import rules, and Server/Client boundaries
-- [shadcn/ui integration](skills/nextjs-pattern/references/shadcn.md) — aliases, primitives, block ownership, and when to use the companion
-- [Tooling](skills/nextjs-pattern/references/tooling.md) — independent quality checks and optional tools
-- [Review checklist](skills/nextjs-pattern/references/review-checklist.md) — review against existing conventions
-- [Architecture rule](skills/nextjs-pattern/rules/nextjs-pattern/architecture.md) — standalone development rule installed separately
+- [Skill entry point](skills/nextjs-pattern/SKILL.md) — `init` or `review`
+- [Init](skills/nextjs-pattern/references/init.md) — snapshot provenance, copy behavior and manual app setup
+- [Review](skills/nextjs-pattern/references/review.md) — read-only architecture review and evidence format
+- [Architecture rules](skills/nextjs-pattern/rules/nextjs-pattern/architecture.md) — standalone development rules installed separately
 
 ### `shadcn` (optional companion)
 
@@ -41,22 +39,25 @@ Install rules separately under `.claude/rules/` at the root of the target app. C
 | `skills/nextjs-pattern/rules/nextjs-pattern/` | `.claude/rules/nextjs-pattern/` |
 | `skills/shadcn/rules/shadcn/` (when using shadcn/ui) | `.claude/rules/shadcn/` |
 
-Install the Next.js architecture rule manually in apps that follow this pattern; `bootstrap` does not install rules. Install the shadcn rules when the app uses shadcn/ui. Preserve any existing project rules.
+Install architecture rules manually in apps that follow this pattern; `init` does not install rules. Install the optional shadcn rules when appropriate. Preserve any existing project rules.
 
 ## Use
 
-Invoke the skill manually with one absolute app path and one mode:
-
 ```text
-/nextjs-pattern /absolute/path/to/new-app bootstrap
-/nextjs-pattern /absolute/path/to/existing-app review
+/nextjs-pattern init
+/nextjs-pattern init apps/web
+/nextjs-pattern init /absolute/path/to/app --overwrite
+/nextjs-pattern review
+/nextjs-pattern review src/app
 ```
 
-- **Bootstrap** creates the [route-first skeleton](skills/nextjs-pattern/references/architecture.md#bootstrap-skeleton) and `docs/architecture.md`. It includes `layout.tsx`, `globals.css`, and empty ownership directories, without a sample page, `.gitkeep`, or `.claude/` setup. Review the resolved target and exact list of files and directories before approving writes. Edits to existing files and any disposable fixture require separate approval. Bootstrap is for new standalone apps only.
-- **Review** reports evidence-backed findings without changing the app or running write-producing checks.
+Both modes default to the session project root. Relative paths start at that root.
+
+- **Init** previews the files to copy from the bundled snapshot and asks before writing. Different files block the operation unless you explicitly request overwrite and confirm the listed replacements. It does not install dependencies or run the app.
+- **Review** reports evidence-backed findings against the bundled rules without changing or running the app.
 
 ### Daily development
 
 After installing the project rule in a route-first app, open a session at the app root and describe the change normally, for example: “Add a status filter to the orders page.” No skill invocation is needed. The rule covers Next.js ownership, imports, and Server/Client boundaries; the app's existing development workflow still governs testing and verification.
 
-Before releasing a bundle, check the installed inventory and links, then use the [acceptance scenarios](docs/acceptance-scenarios.md) to record app checks, rule discovery, and observed invocation behavior separately.
+Before releasing a bundle, check the installed inventory and links. Follow the [manual app checks](skills/nextjs-pattern/references/init.md#set-up-the-new-app-manually), and verify rule discovery and skill invocation separately in a fresh session.
