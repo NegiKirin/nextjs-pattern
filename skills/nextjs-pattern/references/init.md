@@ -25,10 +25,11 @@ Repeat the preview against the same target after apply: every file in the copy i
 
 ## Set up the new app manually
 
-1. In the copied app, inspect `package.json`, the lockfile, and `.githooks/` before executing copied or installed code. Init copies the hooks without activating them or changing Git configuration. For app setup, use Node.js 22.13.0 or later in the Node.js 22 release line, and npm.
+1. In the copied app, inspect `package.json`, the lockfile, and `.githooks/` before executing copied or installed code. Init copies the hooks without activating them or changing Git configuration. For app setup, use Node.js 22.13.0 or later in the Node.js 22 release line, npm, and Python 3 for static preview and E2E tests.
 2. Install from the lockfile with `npm ci`, or use `npm ci --ignore-scripts` for an initial install without lifecycle scripts.
 3. No credentials are required. For a production build, set `NEXT_PUBLIC_APP_URL` to the public site origin so metadata uses the deployed domain.
 4. Run `npm run lint`, `npm run check-types`, and `npm run build`. Serve `out/` from a plain static server and open `/` and `/products/` directly. Deploy `out/` itself; no Next.js runtime is needed. See the [starter README](../template/README.md) for commands. Report blocked checks separately: copying does not verify the build.
+5. For browser E2E, run `npx playwright install chromium` and then `npm run test:e2e`. This builds and serves the static export on localhost before checking navigation, direct route access, and missing-route HTTP status. Init remains copy-only; it does not install browser binaries or run Playwright.
 
 ## Check architecture locally
 
