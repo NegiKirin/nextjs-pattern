@@ -1,3 +1,11 @@
+---
+paths:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.js"
+  - "**/*.jsx"
+---
+
 # Next.js architecture rules
 
 Apply these rules when developing an app that adopts this pattern. Preserve existing starter placements unless a migration is requested. Judge ownership by dependencies, not directory names or caller count alone.
