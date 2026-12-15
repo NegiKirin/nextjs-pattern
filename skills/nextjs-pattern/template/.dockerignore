@@ -1,0 +1,15 @@
+**/.git
+**/.claude
+**/.env*
+**/.npmrc
+**/*.pem
+**/node_modules
+.next
+out
+build
+coverage
+.vercel
+**/*.tsbuildinfo
+next-env.d.ts
+**/*.log
+**/.DS_Store
