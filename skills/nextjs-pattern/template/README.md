@@ -24,6 +24,22 @@ Replace `https://example.com` with the deployed site origin so generated metadat
 
 Publish the contents of `out/` on a static host that serves directory index files such as `products/index.html`. Configure the host to use `404.html` for missing pages if supported. No `next start` or Node.js runtime is needed in production. App Router Server Components render at build time; do not add features that require a server at request time if you want to keep static export.
 
+### Run the static export in Docker
+
+From the app root, copy `.env.example` to `.env` if you don't already have one. Set `WEB_PORT` to a single host port (`1`–`65535`) and `NEXT_PUBLIC_APP_URL` to the deployed site origin. Keep the file in shell assignment syntax.
+
+**Only source a `.env` file you created or reviewed.** The `. ./.env` command executes the file as shell code; it does not just read variable assignments.
+
+```sh
+. ./.env
+docker build --build-arg "NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:?Set NEXT_PUBLIC_APP_URL in .env}" -t static-starter .
+docker run --rm -p "127.0.0.1:${WEB_PORT:?Set WEB_PORT in .env}:80" static-starter
+```
+
+`WEB_PORT` only changes the host port; Nginx still listens on port `80` inside the container. To change the host port, reload `.env` and recreate the container; no image rebuild is needed. `NEXT_PUBLIC_APP_URL` is public and baked into the export at build time; rebuild the image to change it. Do not pass secrets as build arguments.
+
+With the example port, open `http://127.0.0.1:8080/` and `http://127.0.0.1:8080/products/`. Nginx serves directory indexes and returns the exported `404.html` with HTTP 404 for missing pages. The final image does not include Node.js. The build needs network access to install npm dependencies and download Geist.
+
 ## Project structure
 
 ```text

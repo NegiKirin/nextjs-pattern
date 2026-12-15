@@ -43,6 +43,10 @@ test('previews a missing relative target without writes and copies the exact bun
     assert.deepEqual(readFileSync(join(dir, file)), readFileSync(new URL(`../../template/${file}`, import.meta.url)), file);
     if (process.platform !== 'win32') assert.notEqual(statSync(join(dir, file)).mode & 0o100, 0, file);
   }
+  for (const file of ['Dockerfile', '.dockerignore', 'nginx.conf', '.env.example']) {
+    assert.ok(preview.create.includes(file), file);
+    assert.deepEqual(readFileSync(join(dir, file)), readFileSync(new URL(`../../template/${file}`, import.meta.url)), file);
+  }
   assert.equal(existsSync(join(dir, '.claude')), false);
   assert.equal(existsSync(join(dir, 'node_modules')), false);
   assert.equal(existsSync(join(dir, '.next')), false);
@@ -189,6 +193,25 @@ for (const [name, path, setup] of [
     assert.equal(existsSync(target), false);
   });
 }
+
+test('blocks template env paths other than the root regular sample', (t) => {
+  const writeSample = (path) => writeFileSync(path, 'placeholder');
+  for (const [path, setup] of [
+    ['.env', writeSample],
+    ['.env.local', writeSample],
+    [join('src', '.env.example'), writeSample],
+    ['.env.example', (path) => mkdirSync(path)],
+  ]) {
+    const { template, target, run } = templateFixture(t);
+    mkdirSync(join(template, 'src'));
+    setup(join(template, path));
+
+    const preview = run();
+    assert.equal(preview.status, 1);
+    assert.ok(preview.stderr.includes(`Protected template path: ${path}`), preview.stderr);
+    assert.equal(existsSync(target), false);
+  }
+});
 
 test('rejects ambiguous arguments without writes', (t) => {
   const { root, run } = fixture(t);

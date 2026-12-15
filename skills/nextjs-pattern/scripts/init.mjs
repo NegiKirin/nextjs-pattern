@@ -39,11 +39,12 @@ function files(dir, prefix = '') {
   return readdirSync(dir).sort().flatMap((name) => {
     const path = join(prefix, name);
     const source = join(dir, name);
-    if (!prefix && name === '.next' && lstatSync(source).isDirectory()) return [];
-    if (forbidden.test(name) || (!prefix && name.toLowerCase() === 'out')) {
+    const stat = lstatSync(source);
+    if (!prefix && name === '.next' && stat.isDirectory()) return [];
+    const isEnvExample = !prefix && name === '.env.example' && stat.isFile();
+    if ((forbidden.test(name) && !isEnvExample) || (!prefix && name.toLowerCase() === 'out')) {
       throw new Error(`Protected template path: ${path}`);
     }
-    const stat = lstatSync(source);
     if (stat.isDirectory()) return files(source, path);
     inspect(source, false);
     return [{ path, bytes: readFileSync(source), mode: stat.mode & 0o777 }];
