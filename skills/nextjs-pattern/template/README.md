@@ -4,7 +4,7 @@ A frontend-only App Router starter with TypeScript, Tailwind CSS, and shadcn/ui.
 
 ## Develop
 
-Use Node.js 22.13.0 or later in the Node.js 22 release line, and npm. From the copied app:
+Use Node.js 22.13.0 or later in the Node.js 22 release line, npm, and Python 3 for static preview and E2E tests. From the copied app:
 
 ```sh
 npm ci
@@ -23,6 +23,17 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory out
 Replace `https://example.com` with the deployed site origin so generated metadata uses the correct domain. The build downloads Geist from Google Fonts and bundles the font assets locally. Preview `/` and `/products/` at `http://127.0.0.1:8000`.
 
 Publish the contents of `out/` on a static host that serves directory index files such as `products/index.html`. Configure the host to use `404.html` for missing pages if supported. No `next start` or Node.js runtime is needed in production. App Router Server Components render at build time; do not add features that require a server at request time if you want to keep static export.
+
+### Test the static export with Playwright
+
+After `npm ci`, install the Chromium browser used by the E2E smoke tests:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+The test command builds the static export and serves `out/` on `127.0.0.1:8000` with Python's static server. It checks home-to-products navigation, direct access to `/products/`, and HTTP 404 for a missing route. It does not run `next start` or require a Next.js server at request time. Docker/Nginx remains the path for checking the deployed-style `404.html` response.
 
 ### Run the static export in Docker
 

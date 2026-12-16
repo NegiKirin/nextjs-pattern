@@ -43,7 +43,7 @@ test('previews a missing relative target without writes and copies the exact bun
     assert.deepEqual(readFileSync(join(dir, file)), readFileSync(new URL(`../../template/${file}`, import.meta.url)), file);
     if (process.platform !== 'win32') assert.notEqual(statSync(join(dir, file)).mode & 0o100, 0, file);
   }
-  for (const file of ['Dockerfile', '.dockerignore', 'nginx.conf', '.env.example']) {
+  for (const file of ['Dockerfile', '.dockerignore', 'nginx.conf', '.env.example', 'playwright.config.ts', 'e2e/static-export.spec.ts']) {
     assert.ok(preview.create.includes(file), file);
     assert.deepEqual(readFileSync(join(dir, file)), readFileSync(new URL(`../../template/${file}`, import.meta.url)), file);
   }
@@ -54,9 +54,17 @@ test('previews a missing relative target without writes and copies the exact bun
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   assert.equal(manifest.scripts.start, undefined);
   assert.equal(manifest.scripts['test:authorization'], undefined);
+  assert.equal(manifest.scripts['test:e2e'], 'playwright test');
+  assert.equal(manifest.devDependencies['@playwright/test'], '^1.66.0');
   assert.equal(manifest.dependencies['next-auth'], undefined);
   assert.equal(manifest.dependencies.axios, undefined);
   assert.match(readFileSync(join(dir, 'next.config.mjs'), 'utf8'), /output: 'export'/);
+  const lockfile = JSON.parse(readFileSync(join(dir, 'package-lock.json'), 'utf8'));
+  assert.equal(lockfile.packages[''].devDependencies['@playwright/test'], '^1.66.0');
+  assert.match(readFileSync(join(dir, 'playwright.config.ts'), 'utf8'), /browserName: 'chromium'/);
+  assert.match(readFileSync(join(dir, 'playwright.config.ts'), 'utf8'), /trace: 'retain-on-failure'/);
+  assert.match(readFileSync(join(dir, 'playwright.config.ts'), 'utf8'), /python3 -m http\.server 8000/);
+  assert.match(readFileSync(join(dir, 'e2e/static-export.spec.ts'), 'utf8'), /response\?\.status\(\)\)\.toBe\(404\)/);
   for (const file of ['src/app/api', 'src/app/(auth)', 'src/app/(unauth)/sign-in', 'src/libs/auth.ts', 'src/libs/axios.ts']) {
     assert.equal(existsSync(join(dir, file)), false, file);
   }

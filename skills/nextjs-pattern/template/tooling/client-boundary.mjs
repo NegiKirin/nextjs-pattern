@@ -63,7 +63,7 @@ function isUnshadowedFetch(sourceCode, callee) {
   return true;
 }
 
-export function serverBoundaryRules(root, routeEntryName, resolveSource) {
+export function serverBoundaryRules(root, staticConfigEntryKind, resolveSource) {
   const modules = new Map();
   function load(file) {
     if (!modules.has(file)) {
@@ -80,13 +80,16 @@ export function serverBoundaryRules(root, routeEntryName, resolveSource) {
         messages: {
           boundary: '{{setting}} is incompatible with static export for this route.',
           dynamicRevalidate: 'revalidate = 0 opts into request-time rendering. Keep this route prerenderable for static export.',
+          metadataRevalidate: 'A static host cannot regenerate metadata per request. Remove revalidate = 0 and rebuild to update the export.',
           timedRevalidate: 'A static host will not regenerate this route on a timer. Rebuild and redeploy, or fetch fresh data in the browser.',
+          timedMetadataRevalidate: 'A static host will not regenerate metadata on a timer. Remove timed revalidation and rebuild to update the export.',
         },
       },
       create(context) {
         const file = context.physicalFilename;
-        if (!['page', 'layout', 'route'].includes(routeEntryName(file))) return {};
-        const hasParams = relative(join(root, 'src', 'app'), dirname(file)).split(sep)
+        const entryKind = staticConfigEntryKind(file);
+        if (!entryKind) return {};
+        const hasParams = entryKind === 'route' && relative(join(root, 'src', 'app'), dirname(file)).split(sep)
           .some((segment) => /^\[(?:[^\x5b\x5d]+|\[\.\.\.[^\x5b\x5d]+\])\]$/.test(segment));
         return {
           ExportNamedDeclaration({ declaration }) {
@@ -98,7 +101,10 @@ export function serverBoundaryRules(root, routeEntryName, resolveSource) {
                 context.report({ node: init, messageId: 'boundary', data: { setting: id.name } });
               }
               if (id.name === 'revalidate' && typeof init.value === 'number' && init.value >= 0) {
-                context.report({ node: init, messageId: init.value === 0 ? 'dynamicRevalidate' : 'timedRevalidate' });
+                const messageId = entryKind === 'metadata'
+                  ? (init.value === 0 ? 'metadataRevalidate' : 'timedMetadataRevalidate')
+                  : (init.value === 0 ? 'dynamicRevalidate' : 'timedRevalidate');
+                context.report({ node: init, messageId });
               }
             }
           },
