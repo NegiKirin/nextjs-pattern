@@ -18,6 +18,9 @@ for (const [filePath, source, expectedSeverity] of [
   ['src/utils/generated/example.ts', overLimit],
   ['src/utils/example.generated.ts', overLimit],
   ['src/utils/vendor/example.ts', overLimit],
+  ['e2e/example.spec.ts', atLimit],
+  ['e2e/smoke/example.spec.ts', overLimit, 1],
+  ['e2e/helpers/example.ts', overLimit, 1],
   ['tooling/example.mjs', overLimit],
 ]) {
   test(`${filePath} ${expectedSeverity ? 'warns above the line limit' : 'has no line-limit warning'}`, async () => {

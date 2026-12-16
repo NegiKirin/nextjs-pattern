@@ -9,7 +9,7 @@ const config = [
   ...nextTypescript,
   architecture,
   {
-    files: architecture.files,
+    files: [...architecture.files, 'e2e/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
     ignores: [
       'src/**/*.{test,spec,generated}.*',
       'src/**/{__tests__,test,tests,__generated__,generated,vendor,vendored}/**',
