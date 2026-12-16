@@ -9,6 +9,14 @@ const config = [
   ...nextTypescript,
   architecture,
   {
+    files: [...architecture.files, 'e2e/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
+    ignores: [
+      'src/**/*.{test,spec,generated}.*',
+      'src/**/{__tests__,test,tests,__generated__,generated,vendor,vendored}/**',
+    ],
+    rules: { 'max-lines': ['warn', { max: 800 }] },
+  },
+  {
     files: architecture.files,
     rules: {
       '@next/next/no-html-link-for-pages': 'off',
