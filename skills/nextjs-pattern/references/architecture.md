@@ -67,6 +67,16 @@ For a parameterized route, use `generateStaticParams()` at the appropriate page 
 
 The checker flags explicit runtime-only route settings and checks resolvable source dependencies. `npm run build` verifies static export, including parameter generation and inherited configuration. Check that the expected URLs are present in the output; a successful build does not prove that every intended URL was generated.
 
+## Metadata and SEO
+
+- **Document metadata:** Use `metadata` for values already known and `generateMetadata` for values derived from build-time data or generated route parameters. Keep site-wide defaults in a layout and route-specific values with their route. Next.js merges nested fields such as `openGraph` and `robots` shallowly: setting one in a child replaces the parent's object. Omit an unchanged field or explicitly preserve the defaults you still need. A browser-side filter can use the query string, but it cannot change the HTML or metadata emitted at build time for that URL.
+- **Public URLs and social images:** Set the public origin for the deployment at build time; `metadataBase` resolves relative metadata URLs but does not declare a canonical. Declare canonicals at the appropriate route scope and match the deployed URL, including its trailing-slash policy. For routes meant to be shared, use a publicly reachable social image, either a prepared asset or one generated during the build. Neither a social image nor a separate Twitter card is required for every route.
+- **Sitemap and robots:** Publish absolute canonical URLs that are intended for indexing, not every exported file. Set `lastModified` only if it reflects a real content update, not the current build time. Keep the sitemap reference in `robots.txt` consistent with the deployment. If a page uses `noindex`, let the crawler reach it to read the directive. Keep private content out of the export.
+
+`architecture/static-route-config` also checks direct `export const` literals for `dynamic = 'force-dynamic'` and nonnegative numeric `revalidate` in executable metadata files under `src/app/`. It recognizes root `robots` and `manifest`, and `sitemap`, `icon`, `apple-icon`, `opengraph-image`, and `twitter-image` in route segments. It uses the default `.js`, `.jsx`, `.ts`, and `.tsx` extensions, excludes private subtrees, and recognizes optional single-digit image suffixes. This does not add route owners or navigation targets, require any SEO fields, or inspect metadata function bodies or computed values.
+
+After a production build, serve `out/` and inspect the initial HTML response for representative routes. If used, verify the canonical URL, social tags and image responses, `robots.txt`, and `sitemap.xml`. Check that sitemap entries are the intended published URLs and return the expected successful responses. A lint pass cannot verify the generated metadata or the deployed public origin.
+
 ## Images and static assets
 
 | Need | Choose |

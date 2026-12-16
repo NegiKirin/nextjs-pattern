@@ -12,14 +12,26 @@ function includesPath(directory, file) {
   return !isAbsolute(path) && path !== '..' && !path.startsWith(`..${sep}`);
 }
 
-function routeEntryName(app, file) {
+function appEntryStem(app, file) {
   const extension = extname(file);
   if (!routeExtensions.includes(extension) || !includesPath(app, file)) return null;
-  const name = basename(file, extension);
-  if (!routeEntries.test(name)) return null;
   const directory = relative(app, dirname(file));
-  if (name === 'global-error' && directory) return null;
-  return directory.split(sep).some((segment) => segment.startsWith('_')) ? null : name;
+  return directory.split(sep).some((segment) => segment.startsWith('_')) ? null : basename(file, extension);
+}
+
+function routeEntryName(app, file) {
+  const name = appEntryStem(app, file);
+  if (!name || !routeEntries.test(name)) return null;
+  return name === 'global-error' && relative(app, dirname(file)) ? null : name;
+}
+
+function staticConfigEntryKind(app, file) {
+  const name = appEntryStem(app, file);
+  if (['page', 'layout', 'route'].includes(name)) return 'route';
+  if ((name === 'robots' || name === 'manifest') && !relative(app, dirname(file))) return 'metadata';
+  return name === 'sitemap' || (name && /^(?:icon|apple-icon|opengraph-image|twitter-image)\d?$/.test(name))
+    ? 'metadata'
+    : null;
 }
 
 function staticPagePath(segments) {
@@ -208,7 +220,7 @@ export function architectureConfig(root) {
     return target ? ownerOf(target, app, scopes) : null;
   }
 
-  const runtimeRules = serverBoundaryRules(root, (file) => routeEntryName(app, file), (file, specifier) => {
+  const runtimeRules = serverBoundaryRules(root, (file) => staticConfigEntryKind(app, file), (file, specifier) => {
     const target = resolveModule(file, specifier);
     if (!target || target.isExternalLibraryImport) return null;
     const path = target.resolvedFileName;
