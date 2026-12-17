@@ -14,17 +14,20 @@ Use this reference to decide where a change belongs in a route-first frontend de
     │       ├── layout.tsx
     │       └── <segment>/
     │           ├── page.tsx
-    │           └── components/ # Route-private UI
+    │           ├── _components/ # Route-private UI
+    │           └── _lib/        # Other route-private modules
     ├── components/
     │   └── ui/                 # Reusable UI primitives
     ├── hooks/                  # Shared React hooks
-    ├── lib/                    # UI tooling support, when present
+    ├── lib/                    # App-wide shared modules
     ├── styles/                 # App-wide styles and theme
     ├── types/                  # App-wide types, when needed
-    └── utils/                  # General-purpose helpers
+    └── utils/                  # Existing general-purpose helpers, if present
 ```
 
-Angle-bracketed names are placeholders. Add only the directories and entry points the application needs. Route groups `(group)` do not add URL segments. Groups, parallel slots (`@slot`), and parameter segments (`[param]`, `[...params]`, `[[...params]]`) count as physical scopes when they contain route entries. An underscore-prefixed folder (`_folder`) opts the subtree out of routing, even if it contains a `page.tsx` or `layout.tsx`. It does not create a new import boundary: its files inherit the nearest route owner. Ordinary folders such as `components/` need no underscore if they contain no route entries.
+Angle-bracketed names are placeholders. Add only the directories and entry points the application needs. Route groups `(group)` do not add URL segments. Groups, parallel slots (`@slot`), and parameter segments (`[param]`, `[...params]`, `[[...params]]`) count as physical scopes when they contain route entries. An underscore-prefixed folder (`_folder`) opts the subtree out of routing, even if it contains a `page.tsx` or `layout.tsx`. It does not create a new import boundary: its files inherit the nearest route owner. The starter convention is to use `_components/` and `_lib/` for new route-private code, not to rename existing folders. Keep applicable Next.js convention files and child routes where the framework expects them.
+
+`architecture/page-file-placement` warns about ordinary JS/TS source files in the same physical directory as a recognized `page` entry. For example, `catalog/Card.tsx` next to `catalog/page.tsx` warns; `catalog/_components/Card.tsx`, `catalog/loading.tsx`, and `catalog/[id]/page.tsx` do not. The check does not enforce subdirectory names or inspect imports. It does not change what Next.js can route or what static export supports.
 
 ## Module responsibilities
 
@@ -32,8 +35,8 @@ Angle-bracketed names are placeholders. Add only the directories and entry point
 | --- | --- |
 | `src/app/` | Compose pages and layouts. Keep route-specific UI, logic, and contracts near the route that owns them. |
 | `src/components/` | Hold UI shared across route branches. Keep composable primitives in `ui/` and route-specific composition with its route. |
-| `src/hooks/`, `src/lib/` | Hold shared React hooks and supporting modules required by UI tooling, respectively. |
-| `src/styles/`, `src/types/`, `src/utils/` | Hold app-wide styling, genuinely app-wide types, and general-purpose helpers, respectively. |
+| `src/hooks/`, `src/lib/` | Hold shared React hooks and other app-wide modules, respectively. |
+| `src/styles/`, `src/types/`, `src/utils/` | Hold app-wide styling, genuinely app-wide types, and existing general-purpose helpers, respectively. Leave existing helpers in place unless migrating them deliberately. |
 
 ## Dependency direction
 

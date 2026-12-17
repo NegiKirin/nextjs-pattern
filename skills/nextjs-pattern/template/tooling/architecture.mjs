@@ -44,6 +44,7 @@ function staticPagePath(segments) {
 
 function scanRoutes(app) {
   const scopes = new Set([app]);
+  const pageDirectories = new Set();
   const staticPages = new Set();
   const layouts = [];
   for (const file of ts.sys.readDirectory(app, routeExtensions)) {
@@ -56,6 +57,7 @@ function scanRoutes(app) {
       scopes.add(directory);
     }
     if (entry === 'page') {
+      pageDirectories.add(directory);
       const path = staticPagePath(segments);
       if (path) staticPages.add(path);
     }
@@ -71,7 +73,27 @@ function scanRoutes(app) {
     }
     return true;
   }));
-  return { scopes, staticPages, rootLayouts };
+  return { scopes, pageDirectories, staticPages, rootLayouts };
+}
+
+function pageFilePlacementRule(app, pageDirectories) {
+  return {
+    meta: {
+      schema: [],
+      messages: {
+        placement: 'Put route-private UI in _components/ and other route-private implementation in _lib/ instead of beside the page.',
+      },
+    },
+    create(context) {
+      const file = context.physicalFilename;
+      if (!pageDirectories.has(dirname(file))) return {};
+      if (routeEntryName(app, file) || staticConfigEntryKind(app, file)) return {};
+      const name = appEntryStem(app, file);
+      if (name === 'forbidden' || name === 'unauthorized') return {};
+      if (name === 'global-not-found' && dirname(file) === app) return {};
+      return { Program: (node) => context.report({ node, messageId: 'placement' }) };
+    },
+  };
 }
 
 function ownerOf(file, app, scopes) {
@@ -209,7 +231,7 @@ export function architectureConfig(root) {
   if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'));
   const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root, undefined, configPath);
   const cache = ts.createModuleResolutionCache(root, (path) => path, options);
-  const { scopes, staticPages, rootLayouts } = scanRoutes(app);
+  const { scopes, pageDirectories, staticPages, rootLayouts } = scanRoutes(app);
 
   function resolveModule(file, specifier) {
     return ts.resolveModuleName(specifier, file, options, ts.sys, cache).resolvedModule;
@@ -233,6 +255,7 @@ export function architectureConfig(root) {
       architecture: {
         rules: {
           ...runtimeRules,
+          'page-file-placement': pageFilePlacementRule(app, pageDirectories),
           'internal-page-anchor': internalPageAnchorRule(staticPages),
           'global-stylesheet-owner': globalStylesheetOwnerRule(root, rootLayouts, configuredStylesheet(root), options),
           'static-image-optimizer': staticImageOptimizerRule(root),
@@ -261,6 +284,7 @@ export function architectureConfig(root) {
     rules: {
       'architecture/route-ownership': 'error',
       'architecture/shared-ownership': 'error',
+      'architecture/page-file-placement': 'warn',
       'architecture/static-route-config': 'error',
       'architecture/no-fetch-revalidate': 'warn',
       'architecture/client-boundary': 'error',

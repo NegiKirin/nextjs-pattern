@@ -12,6 +12,7 @@ after(() => rmSync(root, { recursive: true, force: true }));
 
 const fixtures = {
   'tsconfig.json': '{"compilerOptions":{"paths":{"@/*":["./src/*"]},"moduleResolution":"bundler"}}',
+  'src/app/page.tsx': '',
   'src/app/(group)/a/page.js': '',
   'src/app/(group)/a/components/item.js': 'export const item = 1;',
   'src/app/(group)/a/components/nested/detail.js': 'export const detail = 1;',
@@ -53,6 +54,14 @@ const linter = new ESLint({
 const a = 'src/app/(group)/a/page.js';
 const b = 'src/app/(group)/b/page.js';
 
+test('warns about a component directly beside a page', async () => {
+  const [result] = await linter.lintText('export default () => null;', { filePath: 'src/app/ProductCard.tsx' });
+  assert.deepEqual(result.messages.map(({ ruleId, severity }) => [ruleId, severity]), [
+    ['architecture/page-file-placement', 1],
+  ]);
+  assert.equal(result.errorCount, 0);
+});
+
 for (const [name, filePath, source, ruleId] of [
   ['allows a route to import its implementation', a, "import './components/item';"],
   ['does not create a route owner for a non-route extension', a, "import './components/layout.mjs';"],
@@ -82,6 +91,40 @@ for (const [name, filePath, source, ruleId] of [
     const [result] = await linter.lintText(source, { filePath });
     assert.deepEqual(result.messages.map((message) => message.ruleId), ruleId ? [`architecture/${ruleId}`] : []);
     assert.equal(result.errorCount, ruleId ? 1 : 0);
+  });
+}
+
+for (const [filePath, warns = false] of [
+  ['src/app/(group)/a/helpers.ts', true],
+  ['src/app/(group)/a/layout.mjs', true],
+  ['src/app/(group)/a/robots.ts', true],
+  ['src/app/(group)/a/manifest.ts', true],
+  ['src/app/(group)/a/global-error.tsx', true],
+  ['src/app/(group)/a/global-not-found.tsx', true],
+  ['src/app/(group)/a/opengraph-image.data.ts', true],
+  ['src/app/(group)/(nested)/[id]/helpers.ts', true],
+  ['src/app/(group)/(nested)/[id]/content/[...parts]/item.js', true],
+  ['src/app/(group)/slot-parent/@modal/modal-only/helpers.ts', true],
+  ['src/app/(group)/intercept-parent/(.)intercepted/helpers.ts', true],
+  ...['page', 'layout', 'loading', 'error', 'not-found', 'template', 'default', 'forbidden', 'unauthorized']
+    .map((name) => [`src/app/(group)/a/${name}.tsx`]),
+  ...['global-error', 'global-not-found', 'robots', 'manifest'].map((name) => [`src/app/${name}.ts`]),
+  ...['sitemap', 'icon', 'apple-icon', 'opengraph-image2', 'twitter-image'].map((name) => [`src/app/(group)/a/${name}.tsx`]),
+  ['src/app/(group)/(nested)/[id]/page.js'],
+  ['src/app/(group)/a/_components/Card.tsx'],
+  ['src/app/(group)/a/_lib/helpers.ts'],
+  ['src/app/(group)/a/components/item.js'],
+  ['src/app/(group)/section/helpers.ts'],
+  ['src/app/(group)/feed/helpers.ts'],
+  ['src/app/(group)/non-entry/helpers.ts'],
+  ['src/app/(group)/_hidden/helpers.ts'],
+  ['src/components/Card.tsx'],
+  ['src/lib/helpers.ts'],
+]) {
+  test(`${filePath} ${warns ? 'triggers' : 'does not trigger'} the page placement warning`, async () => {
+    const [result] = await linter.lintText('export const value = 1;', { filePath });
+    assert.deepEqual(result.messages.map(({ ruleId, severity }) => [ruleId, severity]),
+      warns ? [['architecture/page-file-placement', 1]] : []);
   });
 }
 
