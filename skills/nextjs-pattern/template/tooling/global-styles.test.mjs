@@ -57,7 +57,7 @@ test('allows independent route-group root layouts to import the same stylesheet'
     'src/app/(first)/layout.tsx': '',
     'src/app/(first)/page.tsx': '',
     'src/app/(first)/template.tsx': '',
-    'src/app/(first)/helper.ts': '',
+    'src/app/(first)/_lib/helper.ts': '',
     'src/app/(first)/section/detail/layout.tsx': '',
     'src/app/(second)/layout.tsx': '',
   });
@@ -67,7 +67,7 @@ test('allows independent route-group root layouts to import the same stylesheet'
   await checkImport(linter, 'src/app/(first)/section/detail/layout.tsx', stylesheet, true);
   await checkImport(linter, 'src/app/(first)/page.tsx', stylesheet, true);
   await checkImport(linter, 'src/app/(first)/template.tsx', stylesheet, true);
-  await checkImport(linter, 'src/app/(first)/helper.ts', stylesheet, true);
+  await checkImport(linter, 'src/app/(first)/_lib/helper.ts', stylesheet, true);
 });
 
 test('allows a plain segment root but not private or non-route layout files', async (t) => {
